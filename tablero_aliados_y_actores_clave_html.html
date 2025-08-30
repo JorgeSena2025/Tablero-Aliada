@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tablero Digital — Conociendo a mis Aliados y Actores Clave</title>
+  <meta name="description" content="Tablero interactivo para documentar el taller: Conociendo a mis Aliados y Actores Clave" />
+  <style>
+    :root{
+      --azul-900:#0B2E59;
+      --azul-800:#0F3D6B;
+      --azul-700:#154C79;
+      --azul-600:#1B5C92;
+      --azul-500:#1E74C6;
+      --azul-300:#6FB2F5;
+      --azul-100:#E6F1FF;
+      --azul-50:#F4F9FF;
+      --blanco:#FFFFFF;
+      --gris-200:#E5E7EB;
+      --gris-300:#D1D5DB;
+      --gris-600:#4B5563;
+      --shadow: 0 8px 24px rgba(12,53,92,.12);
+      --radius: 16px;
+    }
+    html, body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:#0b2940;
+      background: linear-gradient(180deg, var(--azul-50), #fff 30%);
+    }
+    .container{max-width:1120px; margin:24px auto 64px; padding:0 16px;}
+    header.appbar{
+      position:sticky; top:0; z-index:50;
+      background: linear-gradient(90deg, var(--azul-900), var(--azul-600));
+      color:var(--blanco);
+      box-shadow: var(--shadow);
+    }
+    .appbar .wrap{display:flex; gap:16px; align-items:center; padding:14px 16px;}
+    .brand{
+      display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.2px;
+    }
+    .brand .logo{display:inline-grid; place-items:center; width:36px; height:36px; border-radius:12px; background: linear-gradient(135deg, var(--azul-500), var(--azul-300)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.2)}
+    .brand .title{font-size:1.05rem}
+
+    .toolbar{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+    .btn{
+      appearance:none; border:0; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer;
+      background:var(--blanco); color:var(--azul-800); box-shadow:0 2px 0 rgba(0,0,0,.05);
+      transition: transform .04s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover{box-shadow:0 6px 18px rgba(0,0,0,.12)}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg, var(--azul-300), var(--azul-500)); color:#06233f; text-shadow:0 1px 0 rgba(255,255,255,.3)}
+    .btn.ghost{background:transparent; color:#e6f1ff; border:1px solid rgba(255,255,255,.25)}
+
+    .grid{display:grid; gap:18px}
+    .grid.cols-2{grid-template-columns:1fr;}
+    @media(min-width:960px){.grid.cols-2{grid-template-columns:1fr 1fr}}
+
+    .card{
+      background:var(--blanco);
+      border:1px solid var(--azul-100);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .card h2{margin:0 0 10px; font-size:1.2rem; color:var(--azul-800)}
+    .card h3{margin:0 0 12px; font-size:1rem; color:var(--azul-700)}
+
+    .helper{font-size:.95rem; color:#1a3657; background:linear-gradient(180deg, #f7fbff, #ecf5ff); border:1px dashed var(--azul-300); padding:12px; border-radius:12px}
+
+    /* Datos */
+    .form-row{display:grid; grid-template-columns:1fr; gap:12px}
+    @media(min-width:720px){.form-row{grid-template-columns: repeat(3, 1fr)}}
+    label{font-weight:700; font-size:.9rem; color:var(--azul-700)}
+    input[type="text"], input[type="date"], textarea, select{
+      width:100%; box-sizing:border-box; border:1px solid var(--gris-300); border-radius:12px; padding:10px 12px; font-size:1rem; background:#fff
+    }
+    textarea{min-height:100px; resize:vertical}
+
+    /* Ecosistema */
+    .ecosistema{display:grid; gap:16px}
+    @media(min-width:960px){.ecosistema{grid-template-columns:repeat(3,1fr)}}
+    .nivel{border:1px solid var(--gris-200); border-radius:16px; padding:12px; background:linear-gradient(180deg, #fff, #f8fbff)}
+    .nivel header{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+    .nivel header .tag{font-weight:800; color:var(--azul-800)}
+    .nivel small{color:#234; opacity:.8}
+
+    .lista-actores{display:flex; flex-wrap:wrap; gap:8px; min-height:56px; padding:8px; border-radius:12px; background: #f7fbff; border:1px dashed var(--azul-300)}
+    .chip{display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:999px; background:linear-gradient(180deg, var(--azul-100), #fff); border:1px solid var(--azul-300); box-shadow:0 2px 0 rgba(0,0,0,.04); cursor:grab}
+    .chip:active{cursor:grabbing}
+    .chip input{
+      border:0; outline:0; background:transparent; min-width:80px; font-weight:700; color:#0b2940
+    }
+    .chip .del{background:transparent; border:0; cursor:pointer; font-size:16px; line-height:1; color:#0b2940; opacity:.7}
+    .add-actor{display:flex; gap:8px; margin-top:10px}
+    .add-actor input{flex:1}
+
+    /* Tabla Paso 2 */
+    table{width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; border:1px solid var(--gris-200)}
+    thead th{background:linear-gradient(180deg, var(--azul-100), #fff); text-align:left; padding:10px; font-size:.95rem; color:var(--azul-900); border-bottom:1px solid var(--gris-200)}
+    tbody td{border-top:1px solid var(--gris-200); padding:8px}
+    tbody tr:first-child td{border-top:0}
+    td .mini{font-size:.85rem; color:var(--gris-600)}
+    .table-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+
+    /* Entrevistas */
+    .entrevistas{display:grid; gap:12px}
+    @media(min-width:960px){.entrevistas{grid-template-columns:1fr 1fr}}
+    .entrevista{border:1px solid var(--gris-200); border-radius:12px; padding:12px; background:linear-gradient(180deg, #fff, #f8fbff)}
+
+    /* Toast */
+    .toast{position:fixed; inset:auto 16px 16px auto; background:var(--azul-800); color:#fff; padding:10px 14px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .2s ease, transform .2s ease;}
+    .toast.show{opacity:1; transform:translateY(0)}
+
+    /* Guía lateral */
+    .guia{position:fixed; right:16px; bottom:16px; width:min(440px, 92vw); max-height:72vh; overflow:auto; background:#fff; border:1px solid var(--gris-200); border-radius:16px; box-shadow:var(--shadow); padding:16px; display:none}
+    .guia h3{margin:0 0 6px}
+    .guia .close{position:sticky; top:0; display:flex; justify-content:flex-end}
+    .guia .close button{border:0; background:transparent; font-size:22px; cursor:pointer}
+    .guia details{border:1px solid var(--gris-200); border-radius:12px; padding:10px; margin:8px 0; background:linear-gradient(180deg,#fff,#f8fbff)}
+    .guia summary{cursor:pointer; font-weight:800; color:var(--azul-800)}
+
+    /* Print */
+    @media print{
+      header.appbar, .toolbar, .guia, .no-print{display:none !important}
+      body{background:#fff}
+      .card{box-shadow:none; border:1px solid #999}
+      section{break-inside:avoid; page-break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="wrap">
+      <div class="brand" aria-label="Encabezado del tablero">
+        <div class="logo" aria-hidden="true">🧠</div>
+        <div class="title">Taller: Conociendo a mis Aliados y Actores Clave</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn ghost" id="openGuide" title="Ver guía del taller">Guía</button>
+        <button class="btn" id="saveBtn" title="Guardar en este navegador">Guardar</button>
+        <button class="btn primary" id="printBtn" title="Imprimir o guardar en PDF">Imprimir PDF</button>
+        <button class="btn ghost" id="clearBtn" title="Borrar todo">Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card" aria-labelledby="datos-title">
+      <h2 id="datos-title">Datos generales</h2>
+      <div class="helper">Duración: <strong>1 hora</strong>. Objetivo: <em>Identificar los actores clave que participan directa o indirectamente en tu emprendimiento.</em></div>
+      <div class="form-row" style="margin-top:12px">
+        <div>
+          <label for="estudiante">Estudiante</label>
+          <input id="estudiante" type="text" placeholder="Nombre y apellido" />
+        </div>
+        <div>
+          <label for="curso">Curso / Grupo</label>
+          <input id="curso" type="text" placeholder="Ej. 10°A" />
+        </div>
+        <div>
+          <label for="docente">Docente</label>
+          <input id="docente" type="text" placeholder="Nombre del docente" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="emprendimiento">Nombre del Emprendimiento / Idea</label>
+          <input id="emprendimiento" type="text" placeholder="Escribe el nombre de tu proyecto" />
+        </div>
+        <div>
+          <label for="fecha">Fecha</label>
+          <input id="fecha" type="date" />
+        </div>
+        <div>
+          <label for="enlace">Enlace / Evidencia (opcional)</label>
+          <input id="enlace" type="text" placeholder="URL a prototipo, redes, etc." />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="paso1-title">
+      <h2 id="paso1-title">Paso 1 · Mapa de Ecosistema (20 min)</h2>
+      <p class="helper">Dibuja (aquí, de forma digital) tu ecosistema de actores. Arrastra y suelta chips entre niveles. Añade actores con el campo “Agregar actor”.</p>
+      <div class="ecosistema" role="list" aria-label="Mapa de Ecosistema">
+        <div class="nivel" data-nivel="1">
+          <header>
+            <div class="tag">Nivel 1 · Interno</div>
+            <small>Tú y tu equipo</small>
+          </header>
+          <ul id="nivel1" class="lista-actores" aria-label="Actores internos (Nivel 1)"></ul>
+          <div class="add-actor">
+            <input type="text" placeholder="Agregar actor (ej. Cocineros, Equipo)" aria-label="Agregar actor a Nivel 1" />
+            <button class="btn" data-add="1">Añadir</button>
+          </div>
+        </div>
+        <div class="nivel" data-nivel="2">
+          <header>
+            <div class="tag">Nivel 2 · Directos</div>
+            <small>Clientes, usuarios, proveedores</small>
+          </header>
+          <ul id="nivel2" class="lista-actores" aria-label="Actores directos (Nivel 2)"></ul>
+          <div class="add-actor">
+            <input type="text" placeholder="Agregar actor (ej. Clientes, Proveedores)" aria-label="Agregar actor a Nivel 2" />
+            <button class="btn" data-add="2">Añadir</button>
+          </div>
+        </div>
+        <div class="nivel" data-nivel="3">
+          <header>
+            <div class="tag">Nivel 3 · Indirectos</div>
+            <small>Gobierno, ONGs, medios, influencers, competencia</small>
+          </header>
+          <ul id="nivel3" class="lista-actores" aria-label="Actores indirectos (Nivel 3)"></ul>
+          <div class="add-actor">
+            <input type="text" placeholder="Agregar actor (ej. Secretaría de Salud, Medios)" aria-label="Agregar actor a Nivel 3" />
+            <button class="btn" data-add="3">Añadir</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="paso2-title">
+      <h2 id="paso2-title">Paso 2 · Prioriza (15 min)</h2>
+      <p class="helper">Completa la tabla con los actores clave, su nivel de influencia y las necesidades mutuas. Pregunta guía: <em>¿Sin este actor, mi negocio funcionaría?</em></p>
+      <div class="table-actions no-print">
+        <button class="btn" id="importActores">Importar actores del Mapa</button>
+        <button class="btn" id="addRow">Agregar fila</button>
+      </div>
+      <div style="overflow:auto; margin-top:10px">
+        <table aria-label="Tabla de priorización de actores">
+          <thead>
+            <tr>
+              <th style="width:22%">Actor</th>
+              <th style="width:14%">Influencia</th>
+              <th style="width:32%">¿Qué necesita de mí?</th>
+              <th style="width:32%">¿Qué necesito de él?</th>
+              <th class="no-print" style="width:40px"> </th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="paso3-title">
+      <h2 id="paso3-title">Paso 3 · Entrevista Rápida (15 min)</h2>
+      <p class="helper">Escoge uno o dos actores clave y redacta 3 preguntas rápidas para entenderlos mejor. <strong>Mini-reto:</strong> si puedes, habla con una persona real de ese grupo hoy.</p>
+      <div class="table-actions no-print">
+        <button class="btn" id="addInterview">Añadir entrevista</button>
+      </div>
+      <div class="entrevistas" id="entrevistas"></div>
+    </section>
+
+    <section class="card" aria-labelledby="cierre-title">
+      <h2 id="cierre-title">Cierre y reflexión (10 min)</h2>
+      <div class="grid cols-2">
+        <div>
+          <label for="sorpresa">¿Qué actor fue una sorpresa?</label>
+          <textarea id="sorpresa" placeholder="Escribe aquí tu reflexión"></textarea>
+        </div>
+        <div>
+          <label for="involucrar">¿A quién deberías involucrar más?</label>
+          <textarea id="involucrar" placeholder="Describe quién y por qué"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="aliado">¿Quién puede ser tu primer gran aliado?</label>
+        <textarea id="aliado" placeholder="Describe a tu aliado y los próximos pasos"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Guía del taller (flotante) -->
+  <aside class="guia" id="guia">
+    <div class="close"><button id="closeGuide" title="Cerrar">✕</button></div>
+    <h3>🧠 Guía del Taller</h3>
+    <p><strong>Duración:</strong> 1 hora</p>
+    <details open>
+      <summary>Objetivo</summary>
+      <p>Identificar los actores clave que participan directa o indirectamente en tu emprendimiento.</p>
+    </details>
+    <details>
+      <summary>Paso 1: Mapa de Ecosistema (20 min)</summary>
+      <ul>
+        <li>Nivel 1 (Interno): Tú y tu equipo.</li>
+        <li>Nivel 2 (Directos): Clientes, usuarios, proveedores.</li>
+        <li>Nivel 3 (Indirectos): Gobierno, ONGs, medios, influencers, competencia.</li>
+      </ul>
+      <p><em>Ejemplo (comida saludable a domicilio):</em> Nivel 1: cocineros, tú · Nivel 2: clientes, repartidores, proveedores · Nivel 3: Secretaría de Salud, apps de entrega, redes sociales.</p>
+    </details>
+    <details>
+      <summary>Paso 2: Prioriza (15 min)</summary>
+      <p>Tabla con: <strong>Actor</strong>, <strong>Nivel de influencia</strong> (Alta/Media/Baja), <strong>¿Qué necesita de mí?</strong>, <strong>¿Qué necesito de él?</strong>.</p>
+    </details>
+    <details>
+      <summary>Paso 3: Entrevista rápida (15 min)</summary>
+      <p>Elige 1–2 actores clave y redacta 3 preguntas. Mini-reto: contacta a alguien real de ese grupo hoy.</p>
+    </details>
+    <details>
+      <summary>Cierre (10 min)</summary>
+      <ul>
+        <li>¿Qué actor fue una sorpresa?</li>
+        <li>¿A quién deberías involucrar más?</li>
+        <li>¿Quién puede ser tu primer gran aliado?</li>
+      </ul>
+    </details>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Guardado ✔️</div>
+
+  <script>
+    // === Utilidades ===
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+    const STORAGE_KEY = 'tableroAliados_v1';
+    let chipId = 1;
+
+    // Fecha por defecto = hoy (zona local del navegador)
+    (function initFecha(){
+      const f = $('#fecha');
+      if(!f.value){
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth()+1).padStart(2,'0');
+        const dd = String(today.getDate()).padStart(2,'0');
+        f.value = `${yyyy}-${mm}-${dd}`;
+      }
+    })();
+
+    // === Ecosistema: chips drag & drop ===
+    function createChip(nombre='Nuevo actor'){
+      const li = document.createElement('li');
+      li.className = 'chip';
+      li.setAttribute('draggable','true');
+      li.id = 'chip-'+(chipId++);
+
+      const input = document.createElement('input');
+      input.className = 'chip-input';
+      input.type = 'text';
+      input.value = nombre;
+      input.title = 'Editar nombre del actor';
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'del';
+      delBtn.type = 'button';
+      delBtn.innerHTML = '×';
+      delBtn.title = 'Eliminar actor';
+
+      delBtn.addEventListener('click', () => li.remove());
+
+      li.appendChild(input);
+      li.appendChild(delBtn);
+
+      li.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', li.id);
+      });
+
+      return li;
+    }
+
+    function setupDropZone(ul){
+      ul.addEventListener('dragover', (e)=>{ e.preventDefault(); });
+      ul.addEventListener('drop', (e)=>{
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain');
+        if(id){
+          const el = document.getElementById(id);
+          if(el) ul.appendChild(el);
+        }
+      });
+    }
+
+    ['nivel1','nivel2','nivel3'].forEach(id => setupDropZone(document.getElementById(id)));
+
+    // Añadir actor por nivel
+    $$('.add-actor').forEach((box)=>{
+      const input = $('input', box);
+      const btn = $('[data-add]', box);
+      btn.addEventListener('click', ()=>{
+        const nivel = btn.getAttribute('data-add');
+        if(!input.value.trim()) return input.focus();
+        const ul = document.getElementById('nivel'+nivel);
+        ul.appendChild(createChip(input.value.trim()));
+        input.value='';
+        refreshActorSelects();
+      });
+      input.addEventListener('keydown', (e)=>{
+        if(e.key==='Enter') btn.click();
+      });
+    });
+
+    // === Paso 2: tabla de priorización ===
+    function addRow(actor=''){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="actor-nombre" placeholder="Nombre del actor" value="${actor.replaceAll('"','&quot;')}"></td>
+        <td>
+          <select>
+            <option>Alta</option>
+            <option>Media</option>
+            <option>Baja</option>
+          </select>
+        </td>
+        <td><textarea placeholder="Ej. Información oportuna, calidad, precio, empatía, etc."></textarea></td>
+        <td><textarea placeholder="Ej. Credibilidad, acceso a clientes, materia prima, permisos, etc."></textarea></td>
+        <td class="no-print" style="text-align:center"><button class="btn" title="Eliminar fila">🗑️</button></td>
+      `;
+      const del = $('button', tr.lastElementChild);
+      del.addEventListener('click', ()=> tr.remove());
+      $('#tablaBody').appendChild(tr);
+    }
+    $('#addRow').addEventListener('click', ()=> addRow(''));
+
+    function uniq(arr){ return Array.from(new Set(arr.filter(Boolean).map(v=>v.trim()).filter(Boolean))); }
+
+    function getAllActors(){
+      const chips = $$('.chip-input');
+      return uniq(chips.map(i=>i.value));
+    }
+
+    $('#importActores').addEventListener('click', ()=>{
+      const actuales = $$('.actor-nombre').map(i=>i.value.trim());
+      const all = getAllActors();
+      const faltantes = all.filter(a=>!actuales.includes(a));
+      if(!faltantes.length){
+        showToast('No hay actores nuevos para importar');
+        return;
+      }
+      faltantes.forEach(a=> addRow(a));
+      showToast('Actores importados a la tabla');
+    });
+
+    // === Paso 3: entrevistas ===
+    function entrevistaTemplate(){
+      const wrap = document.createElement('div');
+      wrap.className = 'entrevista';
+      wrap.innerHTML = `
+        <div class="form-row" style="grid-template-columns:1fr 1fr 80px">
+          <div>
+            <label>Actor</label>
+            <select class="sel-actor"></select>
+          </div>
+          <div>
+            <label>¿Con quién hablé? (nombre / rol)</label>
+            <input type="text" class="contacto" placeholder="Opcional si realizas el mini-reto" />
+          </div>
+          <div style="display:flex; align-items:flex-end; justify-content:flex-end; gap:8px">
+            <button type="button" class="btn ghost del-entrevista" title="Eliminar">Quitar</button>
+          </div>
+        </div>
+        <div class="grid cols-2" style="margin-top:8px">
+          <div>
+            <label>Pregunta 1</label>
+            <input type="text" class="q1" placeholder="Ej. ¿Qué te motiva a elegir este producto?" />
+          </div>
+          <div>
+            <label>Pregunta 2</label>
+            <input type="text" class="q2" placeholder="Ej. ¿Qué problema resolvemos mejor para ti?" />
+          </div>
+        </div>
+        <div class="grid cols-2" style="margin-top:8px">
+          <div>
+            <label>Pregunta 3</label>
+            <input type="text" class="q3" placeholder="Ej. ¿Qué obstáculo te impediría usarlo/comprarlo?" />
+          </div>
+          <div>
+            <label>Notas / Hallazgos</label>
+            <input type="text" class="hallazgos" placeholder="Resumen rápido de lo aprendido" />
+          </div>
+        </div>
+      `;
+      $('.del-entrevista', wrap).addEventListener('click', ()=> wrap.remove());
+      return wrap;
+    }
+
+    function refreshActorSelects(){
+      const actors = getAllActors();
+      $$('.sel-actor').forEach(sel=>{
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">— Selecciona —</option>' + actors.map(a=>`<option>${a.replaceAll('<','&lt;').replaceAll('>','&gt;')}</option>`).join('');
+        if(actors.includes(prev)) sel.value = prev;
+      });
+    }
+
+    $('#addInterview').addEventListener('click', ()=>{
+      const n = entrevistaTemplate();
+      $('#entrevistas').appendChild(n);
+      refreshActorSelects();
+    });
+
+    // === Guardar / Cargar (localStorage) ===
+    function getState(){
+      return {
+        estudiante: $('#estudiante').value,
+        curso: $('#curso').value,
+        docente: $('#docente').value,
+        emprendimiento: $('#emprendimiento').value,
+        fecha: $('#fecha').value,
+        enlace: $('#enlace').value,
+        ecosistema: {
+          nivel1: $$('#nivel1 .chip-input').map(i=>i.value),
+          nivel2: $$('#nivel2 .chip-input').map(i=>i.value),
+          nivel3: $$('#nivel3 .chip-input').map(i=>i.value),
+        },
+        tabla: $$('#tablaBody tr').map(tr=>({
+          actor: $('.actor-nombre', tr).value,
+          influencia: $('select', tr).value,
+          necesita_de_mi: $('textarea:nth-of-type(1)', tr).value,
+          necesito_de_el: $('textarea:nth-of-type(2)', tr).value,
+        })),
+        entrevistas: $$('#entrevistas .entrevista').map(w=>({
+          actor: $('.sel-actor', w).value,
+          contacto: $('.contacto', w).value,
+          q1: $('.q1', w).value,
+          q2: $('.q2', w).value,
+          q3: $('.q3', w).value,
+          hallazgos: $('.hallazgos', w).value,
+        })),
+        cierre: {
+          sorpresa: $('#sorpresa').value,
+          involucrar: $('#involucrar').value,
+          aliado: $('#aliado').value,
+        }
+      };
+    }
+
+    function setState(s){
+      if(!s) return;
+      $('#estudiante').value = s.estudiante || '';
+      $('#curso').value = s.curso || '';
+      $('#docente').value = s.docente || '';
+      $('#emprendimiento').value = s.emprendimiento || '';
+      $('#fecha').value = s.fecha || $('#fecha').value;
+      $('#enlace').value = s.enlace || '';
+
+      // limpiar listas
+      ['nivel1','nivel2','nivel3'].forEach(id=>{ $('#'+id).innerHTML=''; });
+      (s.ecosistema?.nivel1 || []).forEach(a=> $('#nivel1').appendChild(createChip(a)) );
+      (s.ecosistema?.nivel2 || []).forEach(a=> $('#nivel2').appendChild(createChip(a)) );
+      (s.ecosistema?.nivel3 || []).forEach(a=> $('#nivel3').appendChild(createChip(a)) );
+
+      // tabla
+      $('#tablaBody').innerHTML='';
+      (s.tabla || []).forEach(r=>{
+        addRow(r.actor || '');
+        const tr = $('#tablaBody tr:last-child');
+        if(!tr) return;
+        $('select', tr).value = r.influencia || 'Media';
+        $('textarea:nth-of-type(1)', tr).value = r.necesita_de_mi || '';
+        $('textarea:nth-of-type(2)', tr).value = r.necesito_de_el || '';
+      });
+
+      // entrevistas
+      $('#entrevistas').innerHTML='';
+      (s.entrevistas || []).forEach(e=>{
+        const w = entrevistaTemplate();
+        $('#entrevistas').appendChild(w);
+        refreshActorSelects();
+        $('.sel-actor', w).value = e.actor || '';
+        $('.contacto', w).value = e.contacto || '';
+        $('.q1', w).value = e.q1 || '';
+        $('.q2', w).value = e.q2 || '';
+        $('.q3', w).value = e.q3 || '';
+        $('.hallazgos', w).value = e.hallazgos || '';
+      });
+
+      // cierre
+      $('#sorpresa').value = s.cierre?.sorpresa || '';
+      $('#involucrar').value = s.cierre?.involucrar || '';
+      $('#aliado').value = s.cierre?.aliado || '';
+
+      refreshActorSelects();
+    }
+
+    function save(){
+      const state = getState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showToast('Guardado ✔️');
+    }
+
+    function load(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      try{ setState(JSON.parse(raw)); }catch(err){ console.warn('No se pudo cargar el tablero', err); }
+    }
+
+    function clearAll(){
+      if(!confirm('Esto borrará todo el contenido del tablero en este navegador. ¿Continuar?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      // reset campos básicos
+      $$('#tablaBody, #entrevistas, #nivel1, #nivel2, #nivel3').forEach(el=> el.innerHTML='');
+      $$('#estudiante, #curso, #docente, #emprendimiento, #enlace, #sorpresa, #involucrar, #aliado').forEach(el=> el.value='');
+      showToast('Tablero limpio');
+      refreshActorSelects();
+    }
+
+    // Autosave simple en cambios de entrada
+    document.addEventListener('input', debounce(save, 800));
+
+    function debounce(fn, wait){
+      let t; return (...args)=>{ clearTimeout(t); t = setTimeout(()=>fn.apply(null,args), wait); };
+    }
+
+    // Toast UI
+    function showToast(msg){
+      const t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(()=> t.classList.remove('show'), 1400);
+    }
+
+    // Botones principales
+    $('#saveBtn').addEventListener('click', save);
+    $('#printBtn').addEventListener('click', ()=> window.print());
+    $('#clearBtn').addEventListener('click', clearAll);
+
+    // Guía
+    const guia = $('#guia');
+    $('#openGuide').addEventListener('click', ()=> guia.style.display = 'block');
+    $('#closeGuide').addEventListener('click', ()=> guia.style.display = 'none');
+
+    // Cargar al inicio
+    load();
+  </script>
+</body>
+</html>
